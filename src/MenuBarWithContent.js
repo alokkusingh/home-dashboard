@@ -19,6 +19,7 @@ import Timeline from "./Timeline";
 import MedicalTracker from "./MedicalTracker";
 import HomeNotes from "./HomeNotes";
 import HomeDocs from "./HomeDocs";
+import AuditActivity from './AuditActivity';
 
 export default class MenuBarWithContent extends Component {
     state = {activeItem: 'Summary'}
@@ -84,6 +85,9 @@ export default class MenuBarWithContent extends Component {
             }
             if (page === 'document') {
                 return <HomeDocs/>
+            }
+            if (page === 'Audit') {
+                return <AuditActivity userRole={props.userRole} />
             }
 
             return <TbdPage/>;
@@ -262,12 +266,26 @@ export default class MenuBarWithContent extends Component {
                                 </Menu.Item>
                             </Menu.Menu>
 
+                            {['ADMIN', 'ROLE_ADMIN'].includes(String(this.props.userRole || '').trim().toUpperCase()) && <>
+                                <Divider horizontal/>
+                                <Menu.Header>
+                                    <Icon name='shield'/>
+                                    Admin
+                                </Menu.Header>
+                                <Menu.Menu>
+                                    <Menu.Item name='Audit' active={activeItem === 'Audit'} onClick={this.handleItemClick}>
+                                        <Icon name='history'/>
+                                        Activity Audit
+                                    </Menu.Item>
+                                </Menu.Menu>
+                            </>}
+
                         </Menu>
                     </Grid.Column>
 
                     <Grid.Column stretched width={14}>
                         <Segment>
-                            <LoadPage page={activeItem}/>
+                            <LoadPage page={activeItem} userRole={this.props.userRole}/>
                         </Segment>
                     </Grid.Column>
                 </Grid>
