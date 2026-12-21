@@ -9,6 +9,7 @@ import {aValidateSession, logout} from './utils/SessionUtils.js'
 function App() {
 
    const [ profile, setProfile ] = useState([]);
+   const [ userRole, setUserRole ] = useState(() => sessionStorage.getItem("USER_ROLE"));
    console.log("Loading App");
 
    const clientId = '391658724084-tkoc08taco4bbt5dpru2cdc0b97aa07p.apps.googleusercontent.com';
@@ -23,28 +24,46 @@ function App() {
    }, []);
 
    const onSuccess = (res) => {
-      console.log('success', res);
+      const idToken = res.tokenObj.id_token;
+      const userInfoHeaders = new Headers();
+      userInfoHeaders.append("Authorization", "Bearer " + idToken);
+      userInfoHeaders.append("X-Audit-Login", "true");
 
-      var myHeaders = new Headers();
-      myHeaders.append("Authorization", "Bearer " + res.tokenObj.id_token);
-
-      var requestOptions = {
+      fetch("/home/auth/google/validate/id-token", {
         method: 'POST',
-        headers: myHeaders,
+        headers: userInfoHeaders,
         redirect: 'follow'
-      };
+      })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error("Unable to validate Google login");
+          }
+          return response.json();
+        })
+        .then((userInfo) => {
+          if (userInfo.id !== undefined) {
+            sessionStorage.setItem("ID_TOKEN", idToken);
+            sessionStorage.setItem("USER_ROLE", userInfo.userRole || "");
+            setUserRole(userInfo.userRole || "");
+          }
+        })
+        .catch(error => console.error("Unable to load user role or record login audit", error));
 
-      myHeaders.append("grant-type", "token_exchange");
-      myHeaders.append("token-provider", "GOOGLE");
+      const exchangeHeaders = new Headers();
+      exchangeHeaders.append("Authorization", "Bearer " + idToken);
+      exchangeHeaders.append("grant-type", "token_exchange");
+      exchangeHeaders.append("token-provider", "GOOGLE");
       // only for dev environment
-      // myHeaders.append("secure", "false");
-      fetch("/home/auth/home/token/exchange", requestOptions)
+      // exchangeHeaders.append("secure", "false");
+
+      fetch("/home/auth/home/token/exchange", {
+        method: 'POST',
+        headers: exchangeHeaders,
+        redirect: 'follow'
+      })
         .then((response) => response.json())
         .then((data) => {
-          console.log("Data: " );
-          console.log(data);
           if (data.accessToken !== undefined) {
-              //sessionStorage.setItem("LOGGED_IN", true);
               setProfile(res.profileObj);
               localStorage.setItem("profile", JSON.stringify(res.profileObj));
             } else {
@@ -60,7 +79,9 @@ function App() {
    };
 
     const onFailure = (err) => {
-        //sessionStorage.setItem("LOGGED_IN", null);
+        sessionStorage.removeItem("ID_TOKEN");
+        sessionStorage.removeItem("USER_ROLE");
+        setUserRole(null);
         alert("Logged in Failed!");
         console.log('failed', err);
     };
@@ -68,7 +89,10 @@ function App() {
     const logOut = () => {
         alert("Logging out!");
         setProfile(null);
-        //sessionStorage.setItem("LOGGED_IN", null);
+        sessionStorage.removeItem("ID_TOKEN");
+        sessionStorage.removeItem("USER_ROLE");
+        setUserRole(null);
+        localStorage.removeItem("profile");
         try {
           logout();
           gapi.auth2.getAuthInstance().disconnect();
@@ -119,7 +143,7 @@ function App() {
         <Router>
           <Switch>
             <Route path='/' exact={true} render={
-              (props) => <Home {...props} clientId={clientId} logOut={logOut} />}
+              (props) => <Home {...props} clientId={clientId} logOut={logOut} userRole={userRole} />}
             />
           </Switch>
         </Router>

@@ -38,7 +38,6 @@ export function refreshToken() {
       request.send(null);
 
       if (request.status === 200) {
-        console.log(request.responseText);
         return true;
       } else if (request.status === 401) {
         console.error('Authentication required: 401 Unauthorized');

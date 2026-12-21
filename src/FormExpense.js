@@ -1,4 +1,4 @@
-import {React, Component} from 'react'
+import React, { Component } from 'react'
 import { Table, Row, Col, Modal, ModalHeader} from 'reactstrap';
 import {Card} from 'react-materialize';
 import {
