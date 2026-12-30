@@ -74,7 +74,11 @@ describe('AuditActivity', () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
 
     expect(screen.getByRole('heading', { name: 'Audit Activity' })).toBeInTheDocument();
-    expect(screen.getByRole('table').closest('.audit-table-panel')).toBeInTheDocument();
+    const auditTable = screen.getByRole('table');
+    const recordsCard = auditTable.closest('.audit-records-card');
+    expect(auditTable.closest('.audit-table-panel')).toBeInTheDocument();
+    expect(recordsCard).toHaveClass('teal', 'lighten-4');
+    expect(screen.getByLabelText('Actor filter').closest('.audit-records-card')).toBeNull();
     expect(screen.queryByLabelText('Time from filter')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Actor filter').parentElement).toHaveClass('col-xxl');
     expect(screen.getByRole('button', { name: 'Apply filters' }).compareDocumentPosition(screen.getByRole('table')))
