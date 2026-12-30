@@ -1,8 +1,8 @@
 import React, {Component} from 'react';
-//import { Button, Icon } from 'semantic-ui-react';
 import './css/App.css';
+import './css/RefreshGoogleSheets.css';
 import {refreshSheet} from './api/GSheetAPIManager.js'
-import {Button, ButtonContent, ButtonGroup, Divider, Icon, Label, Segment} from 'semantic-ui-react'
+import {Divider, Icon, Label, Segment} from 'semantic-ui-react'
 import {subscribeForEventJson} from './api/EventAPIManager.js'
 
 
@@ -76,51 +76,81 @@ class RefreshGoogleSheets extends Component {
             estateRefreshInProgress,
             timelineRefreshInProgress
         } = this.state
+        const refreshActions = [
+            {
+                id: 'expense',
+                label: 'Expense',
+                description: 'Expense records',
+                inProgress: expenseRefreshInProgress,
+                onClick: this.refreshExpenseGSheet
+            },
+            {
+                id: 'investment',
+                label: 'Investment',
+                description: 'Investment records',
+                inProgress: investmentRefreshInProgress,
+                onClick: this.refreshInvestmentGSheet
+            },
+            {
+                id: 'estate',
+                label: 'Estate',
+                description: 'Estate transactions',
+                inProgress: estateRefreshInProgress,
+                onClick: this.refreshEstateGSheet
+            },
+            {
+                id: 'tax',
+                label: 'Tax',
+                description: 'Tax records',
+                inProgress: taxRefreshInProgress,
+                onClick: this.refreshTaxGSheet
+            },
+            {
+                id: 'timeline',
+                label: 'Timeline',
+                description: 'Life events',
+                inProgress: timelineRefreshInProgress,
+                onClick: this.refreshTimelineGSheet
+            }
+        ]
 
         return (
-            <Segment raised color="grey">
-                <Label ribbon size="huge">Refresh Sheet</Label>
-                <Divider/>
-                <Segment inverted color="grey">
-                    <ButtonGroup>
-                        <Button animated="vertical" loading={expenseRefreshInProgress}
-                                onClick={this.refreshExpenseGSheet} color='blue' size='large'>
-                            <ButtonContent visible>Expense</ButtonContent>
-                            <ButtonContent hidden>
-                                <Icon name='refresh'/>
-                            </ButtonContent>
-                        </Button>
-                        <Button animated="vertical" loading={investmentRefreshInProgress}
-                                onClick={this.refreshInvestmentGSheet} color='green' size='small'>
-                            <ButtonContent visible>Investment</ButtonContent>
-                            <ButtonContent hidden>
-                                <Icon name='refresh'/>
-                            </ButtonContent>
-                        </Button>
-                        <Button animated="vertical" loading={estateRefreshInProgress} onClick={this.refreshEstateGSheet}
-                                color='brown' size='small'>
-                            <ButtonContent visible>Estate</ButtonContent>
-                            <ButtonContent hidden>
-                                <Icon name='refresh'/>
-                            </ButtonContent>
-                        </Button>
-                        <Button animated="vertical" loading={taxRefreshInProgress} onClick={this.refreshTaxGSheet}
-                                color='orange' size='small'>
-                            <ButtonContent visible>Tax</ButtonContent>
-                            <ButtonContent hidden>
-                                <Icon name='refresh'/>
-                            </ButtonContent>
-                        </Button>
-                        <Button animated="vertical" loading={timelineRefreshInProgress} onClick={this.refreshTimelineGSheet}
-                                color='purple' size='small'>
-                            <ButtonContent visible>Timeline</ButtonContent>
-                            <ButtonContent hidden>
-                                <Icon name='refresh'/>
-                            </ButtonContent>
-                        </Button>
-                    </ButtonGroup>
+            <main className="refresh-page" id="cards">
+                <Segment raised color="brown" className="refresh-panel">
+                    <Label ribbon size="huge">Refresh Sheet</Label>
+                    <Divider/>
+                    <Segment inverted color="brown">
+                        <div className="refresh-grid">
+                            {refreshActions.map((action) => (
+                                <button
+                                    key={action.id}
+                                    type="button"
+                                    className={`refresh-action refresh-action--${action.id}`}
+                                    onClick={action.onClick}
+                                    disabled={action.inProgress}
+                                    aria-busy={action.inProgress}
+                                >
+                                    <span className="refresh-action__icon" aria-hidden="true">
+                                        <Icon name="refresh"/>
+                                    </span>
+                                    <span className="refresh-action__copy">
+                                        <span className="refresh-action__label">{action.label}</span>
+                                        <span className="refresh-action__description" aria-live="polite">
+                                            {action.inProgress ? 'Refreshing…' : action.description}
+                                        </span>
+                                    </span>
+                                    <Icon
+                                        name={action.inProgress ? 'circle notched' : 'arrow right'}
+                                        loading={action.inProgress}
+                                        className="refresh-action__indicator"
+                                        aria-hidden="true"
+                                    />
+                                </button>
+                            ))}
+                        </div>
+                    </Segment>
                 </Segment>
-            </Segment>
+            </main>
         );
     }
 
