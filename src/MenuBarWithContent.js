@@ -142,16 +142,6 @@ export default class MenuBarWithContent extends Component {
                                     <Icon name='list ol'/>
                                     Transaction
                                 </Menu.Item>
-                                <Menu.Item name='UploadFile' active={activeItem === 'UploadFile'}
-                                           onClick={this.handleItemClick}>
-                                    <Icon name='upload'/>
-                                    Upload File
-                                </Menu.Item>
-                                <Menu.Item name='Refresh' active={activeItem === 'Refresh'}
-                                           onClick={this.handleItemClick}>
-                                    <Icon name='refresh'/>
-                                    Refresh
-                                </Menu.Item>
                             </Menu.Menu>
 
                             <Divider horizontal/>
@@ -276,6 +266,16 @@ export default class MenuBarWithContent extends Component {
                                     <Menu.Item name='Audit' active={activeItem === 'Audit'} onClick={this.handleItemClick}>
                                         <Icon name='history'/>
                                         Activity Audit
+                                    </Menu.Item>
+                                    <Menu.Item name='UploadFile' active={activeItem === 'UploadFile'}
+                                               onClick={this.handleItemClick}>
+                                        <Icon name='upload'/>
+                                        Upload File
+                                    </Menu.Item>
+                                    <Menu.Item name='Refresh' active={activeItem === 'Refresh'}
+                                               onClick={this.handleItemClick}>
+                                        <Icon name='refresh'/>
+                                        Refresh
                                     </Menu.Item>
                                 </Menu.Menu>
                             </>}
