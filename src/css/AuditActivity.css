@@ -1,0 +1,26 @@
+.audit-page {
+    width: 100%;
+    padding: 0 1rem;
+}
+
+.audit-panel {
+    width: 100%;
+    margin: 1em 0;
+}
+
+.audit-table-panel {
+    overflow: hidden;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    background: #fff;
+}
+
+.audit-table-panel .table {
+    margin-bottom: 0;
+}
+
+@media (max-width: 560px) {
+    .audit-page {
+        padding: 0 0.5rem;
+    }
+}

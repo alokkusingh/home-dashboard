@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Table } from 'reactstrap';
+import { Divider, Label, Segment } from 'semantic-ui-react';
+import './css/AuditActivity.css';
 import { refreshToken } from './utils/SessionUtils';
 
 const EMPTY_FILTERS = {
@@ -14,6 +16,20 @@ const EMPTY_FILTERS = {
 };
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
+
+function AuditActivityPage({ children }) {
+  return (
+    <main id="cards" className="audit-page">
+      <Segment raised color="brown" className="audit-panel">
+        <Label as="h3" ribbon size="huge">Audit Activity</Label>
+        <Divider />
+        <Segment inverted color="brown">
+          {children}
+        </Segment>
+      </Segment>
+    </main>
+  );
+}
 
 function buildEventsUrl(page, size, filters) {
   const params = new URLSearchParams();
@@ -93,10 +109,10 @@ function AuditActivity({ userRole }) {
   }
 
   if (loading && !hasLoaded) {
-    return <p>Loading activity…</p>;
+    return <AuditActivityPage><p>Loading activity…</p></AuditActivityPage>;
   }
   if (error) {
-    return <p role="alert">{error}</p>;
+    return <AuditActivityPage><p role="alert">{error}</p></AuditActivityPage>;
   }
 
   const updateFilter = (name, value) => {
@@ -115,8 +131,7 @@ function AuditActivity({ userRole }) {
   const hasFilters = Object.values(filters).some(Boolean);
 
   return (
-    <div>
-      <h3 className="mb-3">Recent Activity</h3>
+    <AuditActivityPage>
       {loading && <p aria-live="polite">Loading activity…</p>}
       <form onSubmit={applyFilters}>
         <section className="card shadow-sm mb-3" aria-label="Activity filters">
@@ -175,41 +190,43 @@ function AuditActivity({ userRole }) {
           </div>
         </section>
       </form>
-      <Table responsive hover striped size="sm">
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Actor</th>
-            <th>Category</th>
-            <th>Activity</th>
-            <th>Service</th>
-            <th>Method</th>
-            <th>Route</th>
-            <th>Outcome</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {events.map((event) => (
-            <tr key={event.id}>
-              <td>{event.occurredAt ? new Date(event.occurredAt).toLocaleString() : ''}</td>
-              <td>{event.actor}</td>
-              <td>{event.category}</td>
-              <td>{event.action}</td>
-              <td>{event.source}</td>
-              <td>{event.httpMethod}</td>
-              <td>{event.requestPath}</td>
-              <td>{event.outcome}</td>
-              <td>{event.statusCode || ''}</td>
-            </tr>
-          ))}
-          {events.length === 0 && (
+      <div className="audit-table-panel">
+        <Table responsive hover striped size="sm">
+          <thead>
             <tr>
-              <td colSpan="9">{hasFilters ? 'No activity matches these filters.' : 'No activity recorded yet.'}</td>
+              <th>Time</th>
+              <th>Actor</th>
+              <th>Category</th>
+              <th>Activity</th>
+              <th>Service</th>
+              <th>Method</th>
+              <th>Route</th>
+              <th>Outcome</th>
+              <th>Status</th>
             </tr>
-          )}
-        </tbody>
-      </Table>
+          </thead>
+          <tbody>
+            {events.map((event) => (
+              <tr key={event.id}>
+                <td>{event.occurredAt ? new Date(event.occurredAt).toLocaleString() : ''}</td>
+                <td>{event.actor}</td>
+                <td>{event.category}</td>
+                <td>{event.action}</td>
+                <td>{event.source}</td>
+                <td>{event.httpMethod}</td>
+                <td>{event.requestPath}</td>
+                <td>{event.outcome}</td>
+                <td>{event.statusCode || ''}</td>
+              </tr>
+            ))}
+            {events.length === 0 && (
+              <tr>
+                <td colSpan="9">{hasFilters ? 'No activity matches these filters.' : 'No activity recorded yet.'}</td>
+              </tr>
+            )}
+          </tbody>
+        </Table>
+      </div>
       <div className="d-flex align-items-center gap-2 flex-wrap">
         <span>{totalElements === 0 ? '0 events' : `Page ${page + 1} of ${totalPages} · ${totalElements} events`}</span>
         <button type="button" className="btn btn-outline-secondary btn-sm" aria-label="Previous page" disabled={page === 0} onClick={() => setPage((current) => Math.max(current - 1, 0))}>Previous</button>
@@ -219,7 +236,7 @@ function AuditActivity({ userRole }) {
           {PAGE_SIZE_OPTIONS.map((size) => <option key={size} value={size}>{size}</option>)}
         </select>
       </div>
-    </div>
+    </AuditActivityPage>
   );
 }
 
